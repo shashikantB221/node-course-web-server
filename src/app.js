@@ -1,9 +1,14 @@
 const getWeather = require('../utils/weather');
 const { renderWeatherHTML, renderError } = require('../helper/helper');
+const path = require('path');
 
 const express = require('express')
 const app = express()
 
+// Serve HTML, CSS, JS from the public folder
+app.use(express.static(path.join(__dirname, '../public')));
+
+// Weather API
 app.get('/weather', (req, res) => {
     const location = req.query.location || 'New York';
     getWeather(location, (error, data) => {
@@ -18,6 +23,6 @@ app.get('/weather', (req, res) => {
 });
 
 app.listen(3001, () => {
-    console.log('Server is running on port 3001');
+    console.log('Server running on http://localhost:3001');
 });
 

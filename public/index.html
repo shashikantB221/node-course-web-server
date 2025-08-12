@@ -1,101 +1,108 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Welcome to CarZone</title>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=Roboto&display=swap" rel="stylesheet">
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body, html {
-      height: 100%;
-      font-family: 'Roboto', sans-serif;
-    }
-
-    .hero {
-      background: url('https://images.unsplash.com/photo-1549924231-f129b911e442?auto=format&fit=crop&w=1950&q=80') no-repeat center center/cover;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      position: relative;
-    }
-
-    .overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: 100%;
-      width: 100%;
-      background: rgba(0, 0, 0, 0.6);
-      z-index: 1;
-    }
-
-    .content {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-      max-width: 90%;
-    }
-
-    .content h1 {
-      font-size: 3rem;
-      font-family: 'Orbitron', sans-serif;
-      margin-bottom: 20px;
-      text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6);
-    }
-
-    .content p {
-      font-size: 1.2rem;
-      margin-bottom: 30px;
-      color: #ddd;
-    }
-
-    .btn {
-      padding: 14px 28px;
-      background: #ff3c00;
-      border: none;
-      border-radius: 6px;
-      font-size: 1rem;
-      color: white;
-      cursor: pointer;
-      transition: background 0.3s ease;
-    }
-
-    .btn:hover {
-      background: #e73300;
-    }
-
-    @media (max-width: 768px) {
-      .content h1 {
-        font-size: 2.2rem;
-      }
-
-      .content p {
-        font-size: 1rem;
-      }
-
-      .btn {
-        padding: 12px 24px;
-        font-size: 0.9rem;
-      }
-    }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Weather Search</title>
+<style>
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    margin: 0;
+    background: linear-gradient(180deg, #e6f0ff 0%, #f9fbff 100%);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(90deg, #4facfe, #00f2fe);
+    padding: 1rem;
+    color: white;
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem;
+  }
+  .search-bar {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  input {
+    padding: 0.6rem 1rem;
+    font-size: 1rem;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    min-width: 250px;
+  }
+  button {
+    padding: 0.6rem 1rem;
+    font-size: 1rem;
+    border-radius: 6px;
+    border: none;
+    background: linear-gradient(90deg, #4facfe, #00f2fe);
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  button:hover {
+    opacity: 0.9;
+  }
+  #result {
+    width: 100%;
+    max-width: 800px;
+    min-height: 300px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+  }
+</style>
 </head>
 <body>
-  <div class="hero">
-    <div class="overlay"></div>
-    <div class="content">
-      <h1>Welcome to CarZone</h1>
-      <p>Your dream car is just a click away. Explore our latest collection of supercars and luxury rides.</p>
-      <button class="btn">Get Started</button>
+  <header>Weather Search</header>
+  <main>
+    <div class="search-bar">
+      <input id="locationInput" type="text" placeholder="Enter city (e.g. New York)" />
+      <button id="searchBtn">Search</button>
     </div>
-  </div>
+    <div id="result">Type a location and click search…</div>
+  </main>
+
+<script>
+  document.getElementById('searchBtn').addEventListener('click', () => {
+    const location = document.getElementById('locationInput').value.trim();
+    if (!location) {
+      alert('Please enter a location');
+      return;
+    }
+
+    fetch(`/weather?location=${encodeURIComponent(location)}`)
+      .then(async (res) => {
+        if (!res.ok) {
+          const text = await res.text();
+          throw new Error(text || 'Error fetching weather');
+        }
+        return res.text();
+      })
+      .then(html => {
+        document.getElementById('result').innerHTML = html;
+      })
+      .catch(err => {
+        document.getElementById('result').innerHTML = `
+          <div style="padding:20px; color:red;">
+            Failed to load weather: ${err.message}
+          </div>
+        `;
+      });
+  });
+</script>
 </body>
 </html>
